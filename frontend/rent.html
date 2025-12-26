@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rent Management | Hostel / PG Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Prevent Dark Mode Flash -->
+  <script>
+    (function () {
+      const theme = localStorage.getItem("theme");
+      if (theme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- =====================================
+       TOP NAVBAR
+  ====================================== -->
+  <header class="topbar">
+    <img
+      src="assets/logo.png"
+      class="logo"
+      alt="Logo"
+      onclick="location.href='index.html'"
+    >
+
+    <nav>
+      <a href="rooms.html">Rooms</a>
+      <a href="tenants.html">Tenants</a>
+      <a href="rent.html">Rent</a>
+      <a href="complaints.html">Complaints</a>
+      <a href="database.html">Database</a>
+    </nav>
+
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <span class="toggle-label">Dark</span>
+      <div class="toggle-switch"></div>
+    </div>
+    <button class="secondary" onclick="logout()">Logout</button>
+
+  </header>
+
+  <!-- =====================================
+       MAIN CONTENT
+  ====================================== -->
+  <main class="container">
+
+    <!-- RENT MANAGEMENT CARD -->
+    <div class="card">
+      <h2>Rent Management</h2>
+      <p>
+        Track tenant rent payments and mark monthly rent as paid.
+      </p>
+
+      <!-- RESET BUTTON -->
+      <button
+        class="secondary"
+        onclick="resetMonth()"
+        style="margin-bottom: 15px;"
+      >
+        Reset Monthly Rent
+      </button>
+
+      <!-- RENT TABLE -->
+      <table>
+        <thead>
+          <tr>
+            <th>Tenant Name</th>
+            <th>Room No</th>
+            <th>Monthly Rent</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="rentTable">
+          <!-- Loaded dynamically -->
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- =====================================
+       SCRIPTS
+  ====================================== -->
+  <script src="script.js"></script>
+  <script>
+    loadRent();
+  </script>
+
+</body>
+</html>

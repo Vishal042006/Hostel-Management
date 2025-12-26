@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | Hostel / PG Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Prevent theme flash -->
+  <script>
+    (function () {
+      const theme = localStorage.getItem("theme");
+      if (theme === "dark") document.documentElement.classList.add("dark");
+    })();
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<header class="topbar">
+  <img src="assets/logo.png" class="logo" onclick="location.href='index.html'" alt="Logo">
+
+  <nav>
+    <a href="rooms.html">Rooms</a>
+    <a href="tenants.html">Tenants</a>
+    <a href="rent.html">Rent</a>
+    <a href="complaints.html">Complaints</a>
+    <a href="database.html">Database</a>
+  </nav>
+
+  <div class="theme-toggle" onclick="toggleTheme()">
+    <span>Dark</span>
+    <div class="toggle-switch"></div>
+  </div>
+
+  <button class="secondary" onclick="logout()">Logout</button>
+</header>
+
+<main class="container">
+
+  <h1>Admin Dashboard</h1>
+  <p>Overview of hostel operations</p>
+
+  <!-- BASIC STATS -->
+  <div class="stats">
+    <div class="stat-card">
+      <h3>Total Rooms</h3>
+      <span id="totalRooms" data-animate>—</span>
+    </div>
+    <div class="stat-card">
+      <h3>Total Tenants</h3>
+      <span id="totalTenants" data-animate>—</span>
+    </div>
+    <div class="stat-card">
+      <h3>Paid Rents</h3>
+      <span id="paidCount" data-animate>—</span>
+    </div>
+    <div class="stat-card">
+      <h3>Unpaid Rents</h3>
+      <span id="unpaidCount" data-animate>—</span>
+    </div>
+  </div>
+
+  <!-- RENT STATUS -->
+  <div class="card chart-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>Rent Status</h2>
+      <button class="secondary" onclick="exportRentAnalytics()">Export</button>
+    </div>
+    <div class="chart-wrapper">
+      <canvas id="rentChart"></canvas>
+    </div>
+  </div>
+
+  <!-- COMPLAINT STATS -->
+  <div class="card">
+    <h2>Maintenance Overview</h2>
+    <div class="stats">
+      <div class="stat-card">
+        <h3>Total Complaints</h3>
+        <span id="totalComplaints" data-animate>—</span>
+      </div>
+      <div class="stat-card">
+        <h3>Open</h3>
+        <span id="openComplaints" data-animate>—</span>
+      </div>
+      <div class="stat-card">
+        <h3>Resolved</h3>
+        <span id="resolvedComplaints" data-animate>—</span>
+      </div>
+      <div class="stat-card">
+        <h3>Resolution Rate</h3>
+        <span id="resolutionRate" data-animate>—%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADVANCED ANALYTICS GRID -->
+  <div class="dashboard-grid">
+
+    <div class="card chart-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>Complaints per Room</h2>
+        <button class="secondary" onclick="exportRoomComplaints()">Export</button>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="roomComplaintChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>Monthly Complaint Trend</h2>
+        <button class="secondary" onclick="exportMonthlyComplaints()">Export</button>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="monthlyComplaintChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script src="script.js"></script>
+
+<script>
+  // =============================
+  // INITIAL LOAD (UNCHANGED)
+  // =============================
+  loadChart();
+  loadComplaintCharts();
+
+  // Rooms
+  fetch(API + "/rooms")
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById("totalRooms").innerText = d.length;
+      animateCounter(totalRooms, d.length);
+    });
+
+  // Tenants
+  fetch(API + "/tenants")
+    .then(r => r.json())
+    .then(t => {
+      const paid = t.filter(x => x.paid === "Paid").length;
+      const unpaid = t.filter(x => x.paid === "Unpaid").length;
+
+      animateCounter(totalTenants, t.length);
+      animateCounter(paidCount, paid);
+      animateCounter(unpaidCount, unpaid);
+    });
+
+  // Complaints analytics
+  fetch(API + "/analytics")
+    .then(r => r.json())
+    .then(a => {
+      animateCounter(totalComplaints, a.total);
+      animateCounter(openComplaints, a.open);
+      animateCounter(resolvedComplaints, a.resolved);
+      resolutionRate.innerText = a.rate + "%";
+    });
+
+  // =============================
+  // EXPORT HELPERS (NON-BREAKING)
+  // =============================
+  function exportRentAnalytics() {
+    fetch(API + "/tenants").then(r => r.json()).then(d =>
+      exportJSON(d, "rent-analytics.json")
+    );
+  }
+
+  function exportRoomComplaints() {
+    fetch(API + "/analytics/complaints-per-room")
+      .then(r => r.json())
+      .then(d => exportJSON(d, "complaints-per-room.json"));
+  }
+
+  function exportMonthlyComplaints() {
+    fetch(API + "/analytics/monthly-complaints")
+      .then(r => r.json())
+      .then(d => exportJSON(d, "monthly-complaints.json"));
+  }
+</script>
+
+</body>
+</html>

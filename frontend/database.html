@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Database View | Hostel / PG Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Prevent Dark Mode Flash -->
+  <script>
+    (function () {
+      const theme = localStorage.getItem("theme");
+      if (theme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ================= TOP NAVBAR ================= -->
+<header class="topbar">
+  <img src="assets/logo.png" class="logo" onclick="location.href='index.html'" alt="Logo">
+
+  <nav>
+    <a href="rooms.html">Rooms</a>
+    <a href="tenants.html">Tenants</a>
+    <a href="rent.html">Rent</a>
+    <a href="complaints.html">Complaints</a>
+    <a href="database.html">Database</a>
+  </nav>
+
+  <div class="theme-toggle" onclick="toggleTheme()">
+    <span class="toggle-label">Dark</span>
+    <div class="toggle-switch"></div>
+  </div>
+
+  <button class="secondary" onclick="logout()">Logout</button>
+</header>
+
+<!-- ================= MAIN CONTENT ================= -->
+<main class="container">
+
+  <!-- EXPORT BAR -->
+  <div class="export-bar">
+    <button class="export-btn" onclick="exportTenants()">Export Tenants</button>
+    <button class="export-btn" onclick="exportComplaints()">Export Complaints</button>
+  </div>
+
+  <!-- TENANT DATABASE -->
+  <div class="card">
+    <h2>Tenant Database</h2>
+    <p>Centralized view of all tenant records.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Room</th>
+          <th>Rent</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tenantTable">
+        <tr><td colspan="4" style="text-align:center;">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- COMPLAINT DATABASE -->
+  <div class="card">
+    <h2>Complaint Records</h2>
+    <p>All maintenance issues logged in the system.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Room</th>
+          <th>Issue</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="complaintDbTable">
+        <tr><td colspan="3" style="text-align:center;">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TENANT → COMPLAINT HISTORY -->
+  <div class="card">
+    <h2>Tenant Complaint History</h2>
+    <p>Complaint history grouped by tenant.</p>
+
+    <div id="tenantComplaints">
+      <p>Loading…</p>
+    </div>
+  </div>
+
+  <!-- ADMIN AUDIT LOGS -->
+  <div class="card audit-log">
+    <h2>Admin Audit Logs</h2>
+    <p>System activity history.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="auditLogTable">
+        <tr><td colspan="2" style="text-align:center;">No activity yet</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+
+<!-- ================= SCRIPTS ================= -->
+<script src="script.js"></script>
+
+<script>
+/* ---------------- TENANTS ---------------- */
+loadTenants();
+
+/* ---------------- COMPLAINT TABLE ---------------- */
+fetch(API + "/complaints")
+  .then(res => res.json())
+  .then(data => {
+    const table = document.getElementById("complaintDbTable");
+    table.innerHTML = "";
+
+    if (!data.length) {
+      table.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#94a3b8;">
+        No complaints recorded
+      </td></tr>`;
+      return;
+    }
+
+    data.forEach(c => {
+      table.innerHTML += `
+        <tr>
+          <td>${c.room_no}</td>
+          <td>${c.issue}</td>
+          <td><span class="status ${c.status.toLowerCase()}">${c.status}</span></td>
+        </tr>
+      `;
+    });
+  });
+
+/* ---------------- TENANT → COMPLAINT MAPPING ---------------- */
+fetch(API + "/analytics/tenant-complaints")
+  .then(res => res.json())
+  .then(data => {
+    const box = document.getElementById("tenantComplaints");
+    box.innerHTML = "";
+
+    if (!Object.keys(data).length) {
+      box.innerHTML = "<p>No complaints raised by tenants.</p>";
+      return;
+    }
+
+    for (const tenant in data) {
+      box.innerHTML += `<h3 style="margin-top:14px;">${tenant}</h3>`;
+      data[tenant].forEach(c => {
+        box.innerHTML += `
+          <div style="margin-left:10px;margin-bottom:6px;">
+            Room ${c.room} — ${c.issue}
+            <span class="status ${c.status.toLowerCase()}">${c.status}</span>
+          </div>
+        `;
+      });
+    }
+  });
+
+/* ---------------- EXPORT FUNCTIONS ---------------- */
+function exportTenants() {
+  fetch(API + "/tenants")
+    .then(r => r.json())
+    .then(data => downloadJSON(data, "tenants.json"));
+}
+
+function exportComplaints() {
+  fetch(API + "/complaints")
+    .then(r => r.json())
+    .then(data => downloadJSON(data, "complaints.json"));
+}
+
+function downloadJSON(data, filename) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------------- AUDIT LOGS ---------------- */
+function loadAuditLogs() {
+  const logs = JSON.parse(localStorage.getItem("auditLogs") || "[]");
+  const table = document.getElementById("auditLogTable");
+  table.innerHTML = "";
+
+  if (!logs.length) {
+    table.innerHTML = `<tr><td colspan="2" style="text-align:center;">No activity yet</td></tr>`;
+    return;
+  }
+
+  logs.reverse().forEach(log => {
+    table.innerHTML += `
+      <tr>
+        <td>${log.time}</td>
+        <td class="action">${log.action}</td>
+      </tr>
+    `;
+  });
+}
+
+loadAuditLogs();
+</script>
+
+</body>
+</html>

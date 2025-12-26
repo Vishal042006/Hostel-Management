@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login | Hostel / PG Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Prevent Dark Mode Flash -->
+  <script>
+    (function () {
+      const theme = localStorage.getItem("theme");
+      if (theme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="center">
+
+  <!-- =====================================
+       LOGIN CARD
+  ====================================== -->
+  <div class="card login-card">
+
+    <!-- LOGO -->
+    <img
+      src="assets/logo.png"
+      alt="Hostel Logo"
+      class="login-logo"
+      onclick="location.href='login.html'"
+    >
+
+    <!-- THEME TOGGLE -->
+    <div class="theme-toggle login-toggle" onclick="toggleTheme()">
+      <span class="toggle-label">Dark</span>
+      <div class="toggle-switch"></div>
+    </div>
+
+    <h2>Admin Login</h2>
+    <p class="login-subtext">
+      Sign in to manage hostel operations
+    </p>
+
+    <input
+      id="u"
+      type="text"
+      placeholder="Username"
+      autocomplete="username"
+    >
+
+    <input
+      id="p"
+      type="password"
+      placeholder="Password"
+      autocomplete="current-password"
+    >
+
+    <button onclick="login()" class="login-btn">
+      Login
+    </button>
+    
+    <p class="login-hint">
+      Default login: <strong>admin / admin123</strong>
+    </p>
+  </div>
+
+  <!-- =====================================
+       SCRIPTS
+  ====================================== -->
+  <script src="script.js"></script>
+
+</body>
+</html>

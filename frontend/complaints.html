@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Maintenance Complaints | Hostel / PG Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Prevent Dark Mode Flash -->
+  <script>
+    (function () {
+      const theme = localStorage.getItem("theme");
+      if (theme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- =====================================
+       TOP NAVBAR
+  ====================================== -->
+  <header class="topbar">
+    <img
+      src="assets/logo.png"
+      class="logo"
+      alt="Logo"
+      onclick="location.href='index.html'"
+    >
+    <nav>
+      <a href="rooms.html">Rooms</a>
+      <a href="tenants.html">Tenants</a>
+      <a href="rent.html">Rent</a>
+      <a href="complaints.html">Complaints</a>
+      <a href="database.html">Database</a>
+    </nav>
+
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <span class="toggle-label">Dark</span>
+      <div class="toggle-switch"></div>
+    </div>
+    <button class="secondary" onclick="logout()">Logout</button>
+
+  </header>
+
+  <!-- =====================================
+       MAIN CONTENT
+  ====================================== -->
+  <main class="container">
+
+    <!-- ADD COMPLAINT -->
+    <div class="card">
+      <h2>Raise Maintenance Complaint</h2>
+      <p>Report maintenance issues for rooms.</p>
+
+      <input
+        id="croom"
+        type="text"
+        placeholder="Room Number (e.g. 101)"
+      >
+
+      <input
+        id="issue"
+        type="text"
+        placeholder="Describe the issue"
+      >
+
+      <button onclick="addComplaint()">
+        Submit Complaint
+      </button>
+    </div>
+
+    <!-- COMPLAINT LIST -->
+    <div class="card">
+      <h2>Complaint Tickets</h2>
+      <p>Track and resolve maintenance complaints.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Room No</th>
+            <th>Issue</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="complaintTable">
+          <!-- Loaded dynamically -->
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- =====================================
+       SCRIPTS
+  ====================================== -->
+  <script src="script.js"></script>
+  <script>
+    loadComplaints();
+  </script>
+
+</body>
+</html>

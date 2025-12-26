@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rooms | Hostel / PG Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Prevent Dark Mode Flash -->
+  <script>
+    (function () {
+      const theme = localStorage.getItem("theme");
+      if (theme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- =====================================
+       TOP NAVBAR
+  ====================================== -->
+  <header class="topbar">
+    <img
+      src="assets/logo.png"
+      class="logo"
+      alt="Logo"
+      onclick="location.href='index.html'"
+    >
+
+    <nav>
+      <a href="rooms.html">Rooms</a>
+      <a href="tenants.html">Tenants</a>
+      <a href="rent.html">Rent</a>
+      <a href="complaints.html">Complaints</a>
+      <a href="database.html">Database</a>
+    </nav>
+
+    <div class="theme-toggle" onclick="toggleTheme()">
+      <span class="toggle-label">Dark</span>
+      <div class="toggle-switch"></div>
+    </div>
+    <button class="secondary" onclick="logout()">Logout</button>
+
+  </header>
+
+  <!-- =====================================
+       MAIN CONTENT
+  ====================================== -->
+  <main class="container">
+
+    <!-- ADD ROOM CARD -->
+    <div class="card">
+      <h2>Add New Room</h2>
+      <p>Register a new room and its capacity.</p>
+
+      <input
+        id="roomNo"
+        type="text"
+        placeholder="Room Number (e.g. 101)"
+      >
+
+      <input
+        id="capacity"
+        type="number"
+        placeholder="Capacity (e.g. 2)"
+      >
+
+      <button onclick="addRoom()">
+        Add Room
+      </button>
+    </div>
+
+    <!-- ROOM LIST CARD -->
+    <div class="card">
+      <h2>Room Availability</h2>
+      <p>View all rooms and their current status.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Room No</th>
+            <th>Capacity</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="roomTable">
+          <!-- Loaded dynamically -->
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- =====================================
+       SCRIPTS
+  ====================================== -->
+  <script src="script.js"></script>
+  <script>
+    loadRooms();
+  </script>
+
+</body>
+</html>
